@@ -14,9 +14,9 @@ function render(){
   if(!order.length){$("tag").textContent="";$("q").textContent="Brak kart – wszystko umiesz 🎉";$("a").hidden=true;$("hint").hidden=true;$("pos").textContent="";return}
   const c=CARDS[order[i]];
   $("pos").textContent=`karta ${i+1} z ${order.length}`;
-  $("tag").textContent=(c[0]==="k1"?"Kolos 1":"Zestaw 2")+" · "+c[1]+(known[order[i]]?" · ✓":"");
-  $("q").innerHTML=texLine(c[2]);$("a").innerHTML=c[3].split("\n").map(l=>'<div class="ln">'+texLine(l)+"</div>").join("")
-    +(LEGEND[order[i]]?'<div class="legend"><span class="lg-t">Oznaczenia</span><ul>'+LEGEND[order[i]].split(" · ").map(x=>"<li>"+texLine(x)+"</li>").join("")+"</ul></div>":"");
+  $("tag").textContent=c[1]+(known[order[i]]?" (umiem)":"");
+  $("q").innerHTML=texLine(c[2]);$("a").innerHTML=c[3].split("\n").map(l=>'<span class="ln">'+texLine(l)+"</span>").join("")
+    +(LEGEND[order[i]]?'<span class="legend"><span class="lg-t">Oznaczenia</span>'+LEGEND[order[i]].split(" · ").map(x=>'<span class="lg-entry">'+texLine(x)+"</span>").join("")+"</span>":"");
   $("a").hidden=!flipped;$("hint").hidden=flipped;
 }
 /* Zamienia tekst z $..$ / $$..$$ / **..** na HTML z wzorami KaTeX */
@@ -33,14 +33,8 @@ function mark(v){if(!order.length)return;const id=order[i];if(v)known[id]=1;else
   if(deck==="todo"&&v){order.splice(i,1);if(i>=order.length)i=0;flipped=false;render()}else go(1)}
 DECKS.forEach(([d,l])=>{const b=document.createElement("button");b.className="chip";b.type="button";b.dataset.d=d;b.textContent=l;
   b.onclick=()=>{deck=d;flipped=false;build()};$("decks").appendChild(b)});
-/* Odwracanie z animacją: karta „składa się” do krawędzi, podmienia treść i rozkłada z powrotem */
-let flipping=false;
 function flip(){
-  if(flipping)return;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){flipped=!flipped;render();return}
-  flipping=true;const c=$("card");c.classList.add("flip-out");
-  setTimeout(()=>{flipped=!flipped;render();c.classList.remove("flip-out");c.classList.add("flip-in");
-    setTimeout(()=>{c.classList.remove("flip-in");flipping=false},180)},170);
+  if(order.length){flipped=!flipped;render()}
 }
 $("card").onclick=flip;
 $("next").onclick=()=>go(1);$("prev").onclick=()=>go(-1);
@@ -99,41 +93,95 @@ function enhance(root){
     const d=document.createElement("div");d.className="mermaid";d.textContent=c.textContent.replace(/^%%\{.*\}%%\n/m,"");c.parentElement.replaceWith(d)});
   if(live)requestAnimationFrame(redrawAllCharts);
   charts.splice(0,charts.length,...root.querySelectorAll(".mermaid"));
-  if(charts.length&&window.mermaid){
+  if(charts.length)loadLibrary("mermaid").then(() => {
+    if(!window.mermaid || !root.querySelector(".mermaid"))return;
     if(!mermaidReady){const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
       mermaid.initialize({startOnLoad:false,theme:"base",themeVariables:{fontFamily:v("--serif"),
         xyChart:{backgroundColor:v("--surface"),titleColor:v("--fg"),xAxisLabelColor:v("--muted"),yAxisLabelColor:v("--muted"),
           xAxisTitleColor:v("--muted"),yAxisTitleColor:v("--muted"),xAxisLineColor:v("--line"),yAxisLineColor:v("--line"),
           xAxisTickColor:v("--line"),yAxisTickColor:v("--line"),plotColorPalette:v("--accent")}}});mermaidReady=true}
-    try{mermaid.run({nodes:root.querySelectorAll(".mermaid")})}catch(e){}
-  }
+    mermaid.run({nodes:root.querySelectorAll(".mermaid")}).catch(()=>{});
+  });
+}
+const LIBRARIES={
+  marked:"https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js",
+  katex:"https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js",
+  mermaid:"https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"
+};
+const loadingLibs={};
+function loadLibrary(name){
+  if(!loadingLibs[name])loadingLibs[name]=new Promise(resolve=>{
+    const script=document.createElement("script");script.src=LIBRARIES[name];
+    script.onload=script.onerror=()=>resolve();document.head.append(script);
+  });
+  return loadingLibs[name];
 }
 async function loadNotes(){
   if(notesData)return notesData;
-  try{const r=await fetch("notes.json");notesData=await r.json()}catch(e){notesData={}}
+  try{const r=await fetch("data/notes.json");notesData=await r.json()}catch(e){notesData={}}
   return notesData;
+}
+const SOURCE_NOTES={k1:"do kolosa1.md",k2:"do kolosa2.md",z1:"zestaw 1.md",z2:"zestaw 2.md",wz:"karta wzorów.md"};
+function noteLink(key, container){
+  const link=document.createElement("a");
+  link.href="../materialy/"+encodeURIComponent(SOURCE_NOTES[key]);link.textContent="Otwórz plik Markdown";
+  container.append(link);
+}
+async function showDocument(key, el, stillCurrent = () => true){
+  const data=await loadNotes();
+  if(data[key])await Promise.all([loadLibrary("marked"),loadLibrary("katex")]);
+  if(!stillCurrent())return false;
+  if(data[key] && window.marked && window.katex){
+    el.innerHTML=mdToHtml(data[key]);enhance(el);return true;
+  }
+  el.replaceChildren();
+  if(data[key]){
+    const fallback=document.createElement("pre");fallback.textContent=data[key];el.append(fallback);
+  }else{
+    const notice=document.createElement("p");notice.textContent="Podgląd notatek wymaga uruchomienia strony przez lokalny serwer. Możesz też otworzyć plik źródłowy.";el.append(notice);
+  }
+  noteLink(key, el);
+  return true;
 }
 async function showNote(k){
   noteSel=k;store.set("fiszki-note",k);
   document.querySelectorAll("#notesel .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===k));
-  const d=await loadNotes(), el=$("notes");
-  if(!d[k]){el.innerHTML='<p class="loading">Nie udało się wczytać notatek. Odśwież stronę.</p>';return}
-  el.innerHTML=mdToHtml(d[k]);enhance(el);
+  return showDocument(k,$("notes"),()=>noteSel===k);
 }
 NOTES.forEach(([d,l])=>{const b=document.createElement("button");b.className="chip";b.type="button";b.dataset.d=d;b.textContent=l;
-  b.onclick=()=>{showNote(d);window.scrollTo(0,0)};$("notesel").appendChild(b)});
+  b.onclick=()=>showNote(d);$("notesel").appendChild(b)});
 let wzoryDone=false;
-async function showWzory(){if(wzoryDone)return;const d=await loadNotes(),el=$("wzory");
-  if(!d.wz){el.innerHTML='<p class="loading">Nie udało się wczytać karty wzorów. Odśwież stronę.</p>';return}
-  el.innerHTML=mdToHtml(d.wz);enhance(el);wzoryDone=true}
+async function showWzory(){if(!wzoryDone)wzoryDone=await showDocument("wz",$("wzory"))}
 
 /* ---------- Panele ---------- */
-let view="fiszki", notesShown=false, redrawCharts=null;
-const VIEWS=["fiszki","notatki","wzory","wykresy"];
+let view="nauka", notesShown=false, redrawCharts=null, currentLesson=null;
+const LIBRARY_VIEWS=["materialy","notatki","wzory","wykresy"];
+const VIEWS=["nauka","fiszki","kolokwium",...LIBRARY_VIEWS];
+const completed=store.get("fizyka-lessons-done", {});
+const setCurrent=(link, value)=>value?link.setAttribute("aria-current","page"):link.removeAttribute("aria-current");
+$("skip-to-main").onclick=event=>{event.preventDefault();$("main").focus()};
 function route(){
-  const h=location.hash.slice(1);view=VIEWS.includes(h)?h:"fiszki";
-  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.v===view));
+  const [page,topic]=location.hash.slice(1).split("/");
+  const previous=view;
+  view=VIEWS.includes(page)?page:"nauka";
+  const library=LIBRARY_VIEWS.includes(view);
+  document.querySelectorAll(".tab").forEach(t=>setCurrent(t,t.dataset.v===(library?"materialy":view)));
+  document.querySelectorAll("[data-lib]").forEach(t=>setCurrent(t,t.dataset.lib===view));
+  $("library-nav").hidden=!library;
   VIEWS.forEach(v=>$("v-"+v).hidden=v!==view);
+  if(view!==previous)window.scrollTo(0,0);
+  if(view==="nauka"){
+    const selected=LESSONS.find(item=>item.id===topic)?.id ?? LESSONS[0].id;
+    if(selected!==currentLesson || previous!==view){
+      renderStudy(selected,completed,state=>store.set("fizyka-lessons-done",state),Boolean(currentLesson&&topic));
+      currentLesson=selected;
+    }
+  }
+  if(view==="kolokwium"){
+    initQuiz();
+    if(topic && !$("quiz-setup").hidden && LESSONS.some(lesson=>lesson.id===topic))$("quiz-topic").value=topic;
+  }
+  if(view==="fiszki")loadLibrary("katex").then(()=>{if(view==="fiszki")render()});
   if(view==="notatki"&&!notesShown){notesShown=true;showNote(noteSel)}
   if(view==="wzory")showWzory();
   if(view==="wykresy"&&!redrawCharts)redrawCharts=buildCharts($("charts"),texLine);

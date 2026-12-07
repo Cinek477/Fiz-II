@@ -1,63 +1,39 @@
-# Fizyka 2
+# Fizyka II — nauka do kolokwium
 
-Materiały do nauki na kolokwia z Fizyki II (Informatyka, AGH): rozwiązania zestawów zadań, ściągi, karta wzorów i strona z fiszkami.
+[Aplikacja na GitHub Pages](https://cinek477.github.io/Fiz-II/)
 
-**🌐 Strona: [cinek477.github.io/Fiz-II](https://cinek477.github.io/Fiz-II/)**
+## Jak się uczyć
 
-## Zawartość
+1. **Nauka:** przejdź sześć działów: strumień, indukcja i magnetyzm, obwody, drgania, fale EM oraz Gauss i równania Maxwella. Każda lekcja zawiera prawa i wzory z warunkami użycia, rozwiązane zadania, pułapki i krótkie pytania do samosprawdzenia.
+2. **Próbny test:** zacznij od otwartych pytań bez podglądania. Miks losuje sześć z 30 nowych pytań; można też wylosować po jednym z każdego działu, wybrać jeden dział albo włączyć ABCD. Po oddaniu porównaj odpowiedzi i przećwicz błędy. Test 23/24 to osobny zestaw, nie prognoza.
+3. **Fiszki i Materiały:** uzupełnij braki, korzystając z fiszek, ściąg, karty wzorów, dłuższych rozwiązań i wykresów z suwakami.
 
-| Plik / folder | Co to jest |
-|---|---|
-| `zestaw 1.md` | Prąd elektryczny i magnetyzm – rozwiązania krok po kroku |
-| `zestaw 2.md` | Cewki, drgania i fale EM – rozwiązania krok po kroku |
-| `do kolosa1.md` | Ściąga do kolosa 1 (z rozwiązanym zadaniem z płytki) |
-| `do kolosa2.md` | Ściąga do kolosa 2 |
-| `karta wzorów.md` | Wszystkie wzory w jednym miejscu, pogrupowane działami |
-| `strona/` | Strona do nauki: fiszki, notatki, karta wzorów, interaktywne wykresy |
+Postęp w lekcjach i fiszkach zapisuje się w przeglądarce. Odpowiedzi w bieżącym teście zostają do opuszczenia lub odświeżenia strony.
 
-Pliki `.md` używają wzorów LaTeX, kolorowych ramek (`> [!tip]`) i wykresów Mermaid. Najlepiej wyglądają w **Obsidianie** albo na **GitHubie**.
+## Układ projektu
 
-## Strona
+| Ścieżka | Zawartość |
+| --- | --- |
+| `strona/index.html` | Główny interfejs |
+| `strona/data/` | Lekcje, pytania, fiszki i generowany podgląd notatek |
+| `strona/js/` | Nawigacja, lekcje, quiz, fiszki i wykresy |
+| `strona/css/` | Style wspólne, lekcje i quiz |
+| `materialy/` | Markdown: ściągi, zestawy zadań i karta wzorów |
+| `scripts/` | Lokalny podgląd, generowanie notatek i kontrola danych |
 
-Panele:
-- **Fiszki** – 35 kart z wzorami i legendą zmiennych, oznaczanie „Umiem / Powtórz”, talie (Kolos 1, Zestaw 2, Do powtórki), tasowanie, reset postępu. Skróty: spacja – odwróć, ← → – nawigacja, 1 – powtórz, 2 – umiem.
-- **Notatki** – ściągi i rozwiązania zestawów z wzorami i interaktywnymi wykresami.
-- **Karta wzorów**.
-- **Wykresy** – 8 wykresów z suwakami (źródło z oporem wewnętrznym, RL, RLC, rezonans, faza, pole kuli, fala EM).
+## Uruchomienie lokalnie
 
-Pliki strony:
-
-| Plik | Rola |
-|---|---|
-| `index.html` | układ strony |
-| `style.css` | wygląd (kolory jak w portfolio, jasny i ciemny motyw) |
-| `cards.js` | treść fiszek i legenda zmiennych |
-| `charts.js` | interaktywne wykresy |
-| `app.js` | logika: fiszki, panele, renderowanie notatek |
-| `notes.json` | notatki zebrane z plików `.md` (generowany) |
-| `build-notes.js` | buduje `notes.json` |
-| `katex/` | style i czcionki do wzorów |
-
-### Uruchomienie lokalnie
-
-Strona wczytuje `notes.json`, więc trzeba ją otworzyć przez serwer, a nie bezpośrednio z pliku:
+Lekcje i test można otworzyć bezpośrednio przez `index.html`. Aby załadować również podgląd notatek i karty wzorów, uruchom w katalogu projektu:
 
 ```bash
-cd strona
-npx http-server -p 8765
+node scripts/serve.js
 ```
 
-Potem wejdź na `http://localhost:8765`.
+Otwórz [lokalny podgląd](http://127.0.0.1:8765/). Formatowanie starszych notatek i wzory KaTeX korzystają z bibliotek CDN; główne lekcje i test nie potrzebują internetu.
 
-### Po zmianie notatek
-
-Po edycji któregoś pliku `.md` odśwież `notes.json`:
+Po zmianie materiałów w Markdown odśwież dane podglądu i sprawdź projekt:
 
 ```bash
-cd strona
-node build-notes.js
+node scripts/build-notes.js
+node scripts/check.js
 ```
-
-### Dodawanie fiszek
-
-W `strona/cards.js` dopisz kartę do `CARDS` w postaci `[talia, dział, pytanie, odpowiedź]` (talia: `k1` albo `z2`, wzory w `$...$` lub `$$...$$`) oraz odpowiadający jej wpis w `LEGEND` w tej samej kolejności.

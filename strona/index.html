@@ -1,27 +1,52 @@
 <!doctype html>
+<html lang="pl">
+<!-- avoid-ai-design-ignore: K7 — css/base.css zapewnia globalny styl :focus-visible -->
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fizyka 2</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="katex/katex.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/study.css">
+<link rel="stylesheet" href="css/quiz.css">
+</head>
+<body>
 
+<a class="skip" href="#main" id="skip-to-main">Przejdź do treści</a>
 <header class="top pad">
   <div class="top-in">
-    <span class="brand">Fizyka 2</span>
-    <nav class="tabs" role="tablist">
-      <a class="tab" role="tab" href="#fiszki" data-v="fiszki">Fiszki</a>
-      <a class="tab" role="tab" href="#notatki" data-v="notatki">Notatki</a>
-      <a class="tab" role="tab" href="#wzory" data-v="wzory">Karta wzorów</a>
-      <a class="tab" role="tab" href="#wykresy" data-v="wykresy">Wykresy</a>
+    <a class="brand" href="#nauka">Fizyka II</a>
+    <nav class="tabs" aria-label="Główna nawigacja">
+      <a class="tab" href="#nauka" data-v="nauka">Nauka</a>
+      <a class="tab" href="#kolokwium" data-v="kolokwium">Próbny test</a>
+      <a class="tab" href="#fiszki" data-v="fiszki">Fiszki</a>
+      <a class="tab" href="#materialy" data-v="materialy">Materiały</a>
     </nav>
   </div>
 </header>
 
-<main class="pad">
-  <section id="v-fiszki">
+<main class="pad" id="main" tabindex="-1">
+  <section id="v-nauka" aria-labelledby="study-title">
+    <header class="study-heading">
+      <h1 id="study-title">Nauka do kolokwium</h1>
+      <p class="sub">Najpierw zrozum prawo, potem policz samodzielnie. Na końcu sprawdź się w teście bez wzorów.</p>
+    </header>
+    <div class="study-layout">
+      <nav class="study-index" aria-label="Działy do nauki">
+        <div class="study-index-head">
+          <strong>Spis działów</strong><span id="study-progress"></span>
+        </div>
+        <ol id="study-topics"></ol>
+        <label for="study-select">Wybierz dział</label>
+        <select id="study-select"></select>
+      </nav>
+      <article id="study-lesson" class="lesson"></article>
+    </div>
+    <noscript>Włącz JavaScript, aby przejść lekcje, albo otwórz <a href="../materialy/karta%20wzor%C3%B3w.md">kartę wzorów w Markdown</a>.</noscript>
+  </section>
+
+  <section id="v-fiszki" hidden>
+    <h1 class="page-title">Fiszki</h1>
     <p class="sub">Kliknij kartę, żeby zobaczyć odpowiedź. Oznacz, czy umiesz.</p>
     <div class="decks" id="decks"></div>
     <div>
@@ -30,8 +55,8 @@
     </div>
     <button class="card" id="card" type="button" aria-live="polite">
       <span class="tag" id="tag"></span>
-      <p class="q" id="q"></p>
-      <p class="a" id="a" hidden></p>
+      <span class="q" id="q"></span>
+      <span class="a" id="a" hidden></span>
       <span class="hint" id="hint">Kliknij, żeby odwrócić</span>
     </button>
     <div class="row">
@@ -39,9 +64,9 @@
       <button class="btn good" id="good" type="button">✓ Umiem</button>
     </div>
     <div class="row">
-      <button class="btn" id="prev" type="button">← Poprzednia</button>
+      <button class="btn" id="prev" type="button">Poprzednia</button>
       <button class="btn" id="shuffle" type="button">Przetasuj</button>
-      <button class="btn" id="next" type="button">Następna →</button>
+      <button class="btn" id="next" type="button">Następna</button>
     </div>
     <div class="row">
       <button class="btn reset" id="reset" type="button">↺ Resetuj postęp</button>
@@ -49,7 +74,79 @@
     <p class="keys">Spacja – odwróć · ← → – nawigacja · 1 – powtórz · 2 – umiem</p>
   </section>
 
+  <section id="v-kolokwium" aria-labelledby="quiz-title" hidden>
+    <header class="quiz-intro">
+      <h1 id="quiz-title">Próbne kolokwium</h1>
+      <p class="sub">Najpierw rozwiąż bez wzorów. Po oddaniu porównaj tok rozumowania z rozwiązaniami i wróć do tego, co warto przećwiczyć.</p>
+    </header>
+    <div class="quiz-layout">
+      <div class="quiz-main">
+        <div id="quiz-setup">
+          <fieldset class="quiz-formats">
+            <legend>Format pytań</legend>
+            <label><input type="radio" name="quiz-format" value="open" checked> Otwarte (zalecane)</label>
+            <label><input type="radio" name="quiz-format" value="choice"> ABCD</label>
+          </fieldset>
+          <button type="button" class="btn quiz-start" id="quiz-mixed">Losuj 6 pytań — bez schematu</button>
+          <button type="button" class="btn" id="quiz-balanced">Losuj po jednym z każdego działu</button>
+          <p class="sub">W miksie dział może się powtórzyć albo nie wypaść wcale. Liczba i format pytań na prawdziwym kolosie nie są pewne.</p>
+          <label for="quiz-topic">Przećwicz jeden dział</label>
+          <div class="quiz-topic-picker">
+            <select id="quiz-topic"></select>
+            <button type="button" class="btn" id="quiz-practice">Ćwicz dział</button>
+          </div>
+          <button type="button" class="btn" id="quiz-sample">Rozwiąż archiwalny test 23/24</button>
+          <p class="sub">Sześć pytań ze screena z poprzednich lat, nie prognoza. W trybie ABCD opcje są dopisane.</p>
+        </div>
+        <div id="quiz-run" hidden>
+          <div class="meta"><span id="quiz-mode"></span><span id="quiz-progress"></span></div>
+          <form id="quiz-form">
+            <fieldset>
+              <legend id="quiz-question" tabindex="-1"></legend>
+              <div id="quiz-options"></div>
+              <div id="quiz-open" hidden>
+                <label for="quiz-answer">Twoja odpowiedź</label>
+                <textarea id="quiz-answer" rows="5" placeholder="Zapisz wynik z jednostką i krótko pokaż, jak do niego dochodzisz."></textarea>
+                <p class="sub">Możesz zostawić pole puste i wrócić do pytania przed oddaniem.</p>
+              </div>
+            </fieldset>
+            <div class="row quiz-actions">
+              <button type="button" class="btn" id="quiz-prev">Wstecz</button>
+              <button type="submit" class="btn quiz-start" id="quiz-next">Dalej</button>
+            </div>
+          </form>
+          <button type="button" class="quiz-back" id="quiz-exit">Przerwij i wróć do wyboru</button>
+        </div>
+        <div id="quiz-result" hidden>
+          <h2 id="quiz-score" tabindex="-1" aria-live="polite"></h2>
+          <p class="sub" id="quiz-result-note"></p>
+          <div class="row quiz-actions">
+            <button type="button" class="btn quiz-start" id="quiz-retry">Powtórz błędy</button>
+            <button type="button" class="btn" id="quiz-reset">Wróć do wyboru testu</button>
+          </div>
+          <ol id="quiz-review"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="library-nav" id="library-nav" aria-label="Materiały dodatkowe" hidden>
+    <a href="#materialy" data-lib="materialy">Przegląd</a>
+    <a href="#notatki" data-lib="notatki">Notatki i zadania</a>
+    <a href="#wzory" data-lib="wzory">Karta wzorów</a>
+    <a href="#wykresy" data-lib="wykresy">Wykresy</a>
+  </nav>
+  <section id="v-materialy" hidden>
+    <h1 class="page-title">Materiały dodatkowe</h1>
+    <dl class="library-list">
+      <div><dt><a href="#notatki">Notatki i rozwiązane zestawy</a></dt><dd>Ściągi do obu kolokwiów i dłuższe zadania z pełnymi rozwiązaniami.</dd></div>
+      <div><dt><a href="#wzory">Karta wzorów</a></dt><dd>Zbiorcze wzory z legendą symboli i jednostkami.</dd></div>
+      <div><dt><a href="#wykresy">Wykresy z suwakami</a></dt><dd>Sprawdź wpływ parametrów na obwody, pole kuli i fale.</dd></div>
+    </dl>
+  </section>
+
   <section id="v-notatki" hidden>
+    <h1 class="page-title">Notatki i rozwiązane zestawy</h1>
     <div class="decks" id="notesel"></div>
     <article class="doc" id="notes"><p class="loading">Ładuję notatki…</p></article>
   </section>
@@ -59,14 +156,19 @@
   </section>
 
   <section id="v-wykresy" hidden>
+    <h1 class="page-title">Wykresy z suwakami</h1>
     <p class="sub">Przesuwaj suwaki i patrz, jak zmienia się wykres. Krzywe są liczone wprost ze wzorów.</p>
     <div id="charts" class="charts"></div>
   </section>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-<script src="cards.js"></script>
-<script src="charts.js"></script>
-<script src="app.js"></script>
+<script src="data/lessons.js"></script>
+<script src="data/cards.js"></script>
+<script src="data/quiz-data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/notation.js"></script>
+<script src="js/study.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

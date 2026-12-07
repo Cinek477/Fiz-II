@@ -1,0 +1,99 @@
+function renderStudy(topic, completed, save, focus) {
+  const lesson = LESSONS.find(item => item.id === topic) ?? LESSONS[0];
+  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+  const node = (tag, text, cls) => {
+    const element = document.createElement(tag);
+    if (text) element.append(physicsText(text));
+    if (cls) element.className = cls;
+    return element;
+  };
+  const link = (text, href, cls) => {
+    const anchor = node("a", text, cls);
+    anchor.href = href;
+    return anchor;
+  };
+  const block = title => {
+    const wrapper = node("div", "", "lesson-block");
+    wrapper.append(node("h3", title));
+    return wrapper;
+  };
+  const list = (items, tag = "ul") => {
+    const ul = node(tag);
+    ul.append(...items.map(text => node("li", text)));
+    return ul;
+  };
+  const disclose = (title, ...content) => {
+    const details = node("details");
+    details.append(node("summary", title), ...content);
+    return details;
+  };
+  const progress = document.getElementById("study-progress");
+  const topics = document.getElementById("study-topics");
+  const select = document.getElementById("study-select");
+  const article = document.getElementById("study-lesson");
+
+  function updateIndex() {
+    progress.textContent = `${LESSONS.filter(item => completed[item.id]).length}/${LESSONS.length} przerobionych`;
+    topics.replaceChildren(...LESSONS.map(item => {
+      const li = node("li");
+      const anchor = link(item.title, "#nauka/" + item.id);
+      if (item === lesson) anchor.setAttribute("aria-current", "page");
+      if (completed[item.id]) anchor.append(node("span", "Przerobiony", "study-done"));
+      li.append(anchor);
+      return li;
+    }));
+    select.replaceChildren(...LESSONS.map(item => new Option(item.title, item.id, false, item === lesson)));
+  }
+  updateIndex();
+  select.onchange = () => { location.hash = "nauka/" + select.value; };
+
+  const title = node("h2", lesson.title);
+  title.tabIndex = -1;
+  title.id = "lesson-title";
+  article.setAttribute("aria-labelledby", title.id);
+  const header = node("header");
+  header.append(title, node("p", lesson.lead, "lesson-lead"), list(lesson.goals));
+
+  const laws = block("Prawa i wzory: kiedy ich użyć");
+  for (const [name, equation, explanation] of lesson.laws) {
+    const rule = node("div", "", "lesson-rule");
+    rule.append(node("h4", name), node("p", equation, "lesson-equation"), node("p", explanation));
+    laws.append(rule);
+  }
+
+  const examples = block("Zadania krok po kroku");
+  for (const [name, prompt, solution] of lesson.examples) {
+    const example = node("div", "", "lesson-example");
+    example.append(node("h4", name), node("p", prompt), disclose("Pokaż rozwiązanie", list(solution, "ol")));
+    examples.append(example);
+  }
+
+  const traps = block("Na czym łatwo się pomylić");
+  traps.classList.add("lesson-traps");
+  traps.append(list(lesson.traps));
+  const recall = block("Odpowiedz bez podglądania");
+  for (const [prompt, answer] of lesson.recall) recall.append(disclose(prompt, node("p", answer)));
+
+  const actions = node("footer", "", "lesson-actions");
+  const done = node("button", "", "btn");
+  done.type = "button";
+  function updateDone() {
+    done.textContent = completed[lesson.id] ? "Cofnij oznaczenie" : "Oznacz dział jako przerobiony";
+    done.setAttribute("aria-pressed", String(Boolean(completed[lesson.id])));
+  }
+  updateDone();
+  done.onclick = () => {
+    completed[lesson.id] = !completed[lesson.id];
+    save(completed);
+    updateIndex();
+    updateDone();
+  };
+  actions.append(done, link("Ćwicz ten dział", "#kolokwium/" + lesson.id, "btn lesson-practice"));
+  if (next) actions.append(link("Następny dział: " + next.title, "#nauka/" + next.id, "lesson-next"));
+  else actions.append(link("Zrób próbny test", "#kolokwium", "lesson-next"));
+  article.replaceChildren(header, laws, examples, traps, recall, actions);
+  if (focus) {
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: "start" });
+  }
+}
