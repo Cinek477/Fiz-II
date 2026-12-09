@@ -101,7 +101,8 @@ function render() {
     : `${percent.toLocaleString("pl-PL", { maximumFractionDigits: percent < 0.1 ? 4 : 2 })}%`;
   $("result-band").textContent = `${human(lo)}–${human(hi)} nm przy ${human(temperature)} K`;
   $("integrals").hidden = !area;
-  $("integrals").textContent = `Całki po podstawieniu x: ${(TOTAL * fraction).toLocaleString("pl-PL", { maximumSignificantDigits: 5 })} / ${TOTAL.toLocaleString("pl-PL", { maximumSignificantDigits: 6 })}`;
+  $("band-integral").textContent = (TOTAL * fraction).toLocaleString("pl-PL", { maximumSignificantDigits: 6 });
+  $("total-integral").textContent = TOTAL.toLocaleString("pl-PL", { maximumSignificantDigits: 6 });
   $("legend-current").textContent = `${human(temperature)} K`;
   $("area").textContent = area ? "Wróć do widma" : "Pokaż całkowanie";
   $("area").setAttribute("aria-pressed", String(area));
@@ -147,6 +148,12 @@ $("temp").addEventListener("change", () => {
 $("slider").addEventListener("input", event => setTemperature(event.target.valueAsNumber));
 $("compare").addEventListener("change", event => { state.compare = event.target.checked; schedule(); });
 $("area").addEventListener("click", () => { state.area = !state.area; schedule(); });
+$("plot-size").addEventListener("click", event => {
+  const expanded = chart.closest(".workspace").classList.toggle("expanded");
+  event.currentTarget.setAttribute("aria-pressed", String(expanded));
+  event.currentTarget.textContent = expanded ? "Przywróć rozmiar" : "Rozciągnij wykres";
+  schedule();
+});
 
 function updateBounds(bounds) {
   state.bounds = bounds;

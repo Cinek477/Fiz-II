@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Interaktywny wykres widma Plancka i numeryczne całkowanie mocy promieniowania ciała doskonale czarnego.">
   <title>Widmo ciała doskonale czarnego</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=panel">
   <script defer src="planck.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=panel"></script>
 </head>
 <body>
   <main>
     <header class="intro">
       <p class="course">Fizyka II <span> / </span> Zadanie 2*</p>
       <h1>Widmo ciała doskonale czarnego</h1>
-      <p>Zmień temperaturę, wybierz przedział długości fal i sprawdź, jaki udział w całkowitej mocy ma to pasmo.</p>
+      <ol class="instructions" aria-label="Instrukcja obsługi">
+        <li><strong>Ustaw temperaturę.</strong> Użyj suwaka albo wpisz wartość w kelwinach.</li>
+        <li><strong>Wybierz pasmo.</strong> Wpisz granice w nanometrach lub przeciągnij je na wykresie.</li>
+        <li><strong>Odczytaj procent.</strong> Włącz „Pokaż całkowanie”, aby zobaczyć pole w wybranym paśmie.</li>
+      </ol>
     </header>
 
     <div class="workspace">
@@ -24,7 +28,10 @@
             <h2 id="plot-title">Widmo Plancka</h2>
             <p id="axis-caption">Gęstość energii na jednostkę częstotliwości [J·s/m³]</p>
           </div>
-          <button type="button" class="view-button" id="area" aria-pressed="false">Pokaż całkowanie</button>
+          <div class="plot-actions">
+            <button type="button" class="view-button" id="area" aria-pressed="false" aria-controls="chart integrals">Pokaż całkowanie</button>
+            <button type="button" class="view-button" id="plot-size" aria-pressed="false" aria-controls="chart">Rozciągnij wykres</button>
+          </div>
         </div>
         <svg id="chart" role="img" aria-labelledby="chart-title chart-description"></svg>
         <div class="legend">
@@ -36,14 +43,17 @@
         <p id="peak"></p>
       </section>
 
-      <section class="controls" aria-label="Ustawienia i wynik">
+      <section class="controls" aria-labelledby="controls-title">
+        <h2 class="controls-title" id="controls-title">Ustawienia i wynik</h2>
         <div class="temperature">
-          <h2>Temperatura</h2>
-          <label class="temperature-value" for="temp">
-            <span class="visually-hidden">Temperatura w kelwinach</span>
-            <input id="temp" type="number" min="300" max="20000" step="1" value="5800" inputmode="numeric">
-            <span>K</span>
-          </label>
+          <div class="control-heading">
+            <h3>1. Temperatura</h3>
+            <label class="temperature-value" for="temp">
+              <span class="visually-hidden">Temperatura w kelwinach</span>
+              <input id="temp" type="number" min="300" max="20000" step="1" value="5800" inputmode="numeric">
+              <span aria-hidden="true">K</span>
+            </label>
+          </div>
           <label for="slider" class="visually-hidden">Suwak temperatury, od 300 do 20 000 K</label>
           <input id="slider" type="range" min="300" max="20000" step="1" value="5800">
           <div class="presets" aria-label="Przykładowe temperatury">
@@ -55,7 +65,7 @@
         </div>
 
         <div class="band">
-          <h2>Przedział długości fal</h2>
+          <h3>2. Przedział długości fal</h3>
           <div class="boundaries">
             <label for="min">Od [nm]<input id="min" type="number" min="1" max="200000" step="any" value="400" inputmode="decimal"></label>
             <label for="max">Do [nm]<input id="max" type="number" min="1" max="200000" step="any" value="700" inputmode="decimal"></label>
@@ -69,10 +79,13 @@
         </div>
 
         <div class="result">
-          <p>Udział w całkowitej mocy</p>
+          <h3>3. Udział w całkowitej mocy</h3>
           <output id="share" for="temp slider min max" aria-live="polite">—</output>
           <p id="result-band"></p>
-          <p id="integrals" hidden></p>
+          <dl id="integrals" aria-label="Wartości całek po podstawieniu zmiennej x" hidden>
+            <div><dt>Całka w paśmie</dt><dd id="band-integral">—</dd></div>
+            <div><dt>Całka po całym widmie</dt><dd id="total-integral">—</dd></div>
+          </dl>
         </div>
       </section>
     </div>
@@ -82,7 +95,7 @@
       <!-- Formuły LaTeX wyrenderowane do MathML przez KaTeX; źródła w adnotacjach application/x-tex. -->
       <div class="method-body">
         <div>
-          <h2>Co widać na wykresie?</h2>
+          <h2>Prawo Plancka i jednostki</h2>
           <p>Na osi poziomej jest długość fali <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span>, ale domyślnie na osi pionowej jest gęstość energii na jednostkę <strong>częstotliwości</strong>, w <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">J</mi><mo>⋅</mo><mi mathvariant="normal">s</mi><mtext> </mtext><mi mathvariant="normal">/</mi><mtext> </mtext><msup><mi mathvariant="normal">m</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">\mathrm{J\cdot s\,/\,m^3}</annotation></semantics></math></span>. Prawo Plancka ma postać:</p>
           <div class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>u</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>ν</mi><mo separator="true">,</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>8</mn><mi>π</mi><mi>h</mi><msup><mi>ν</mi><mn>3</mn></msup></mrow><msup><mi>c</mi><mn>3</mn></msup></mfrac><mtext> </mtext><mfrac><mn>1</mn><mrow><msup><mi>e</mi><mrow><mi>h</mi><mi>ν</mi><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>k</mi><mi mathvariant="normal">B</mi></msub><mi>T</mi><mo stretchy="false">)</mo></mrow></msup><mo>−</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">u_\nu(\nu,T)=\frac{8\pi h\nu^3}{c^3}\,\frac{1}{e^{h\nu/(k_{\mathrm B}T)}-1}</annotation></semantics></math></div>
           <p>Żeby narysować je względem długości fali, podstawiamy <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mi>c</mi><mi mathvariant="normal">/</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">\nu=c/\lambda</annotation></semantics></math></span>. Złoty pas na tym wykresie tylko zaznacza zakres — jego pole nie daje mocy.</p>
@@ -91,7 +104,12 @@
           <p>We wzorze podstawiamy długość w metrach. Na wykresie całkowania gęstość jest przeliczona na nanometr, żeby jednostki zgadzały się z osią poziomą.</p>
         </div>
         <div>
-          <h2>Co jest całkowane?</h2>
+          <h2>Całkowanie krok po kroku</h2>
+          <ol class="integration-steps">
+            <li><strong>Wybieramy krzywą.</strong> Liczymy pole pod gęstością na jednostkę długości fali, czyli pod krzywą z widoku „Pokaż całkowanie”.</li>
+            <li><strong>Liczymy dwa pola.</strong> Metoda Simpsona dzieli przedział na małe odcinki i przybliża krzywą parabolą na każdej parze odcinków. Robimy to osobno dla wybranego pasma i całego widma.</li>
+            <li><strong>Porównujemy wyniki.</strong> Pole zaznaczone na złoto dzielimy przez całe pole i mnożymy przez 100%. Całe widmo oznacza wszystkie długości fal, nie tylko te widoczne na ekranie.</li>
+          </ol>
           <p>Aby wyznaczyć procent mocy, program dzieli całkę w wybranym paśmie przez całkę po wszystkich długościach fal:</p>
           <div class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mstyle scriptlevel="0" displaystyle="true"><msubsup><mo>∫</mo><msub><mi>λ</mi><mi>min</mi><mo>⁡</mo></msub><msub><mi>λ</mi><mi>max</mi><mo>⁡</mo></msub></msubsup><msub><mi>u</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>λ</mi><mo separator="true">,</mo><mi>T</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>d</mi><mi>λ</mi></mstyle><mstyle scriptlevel="0" displaystyle="true"><msubsup><mo>∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><msub><mi>u</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>λ</mi><mo separator="true">,</mo><mi>T</mi><mo stretchy="false">)</mo><mtext> </mtext><mi>d</mi><mi>λ</mi></mstyle></mfrac><mo>⋅</mo><mn>100</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">\frac{\displaystyle\int_{\lambda_{\min}}^{\lambda_{\max}}u_\lambda(\lambda,T)\,d\lambda}{\displaystyle\int_0^\infty u_\lambda(\lambda,T)\,d\lambda}\cdot100\%</annotation></semantics></math></div>
           <p>Przy przeliczeniu gęstości energii na moc emitowaną na jednostkę powierzchni ten sam czynnik <span class="math-inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">c/4</annotation></semantics></math></span> występuje w liczniku i w mianowniku, więc się skraca.</p>
