@@ -100,6 +100,12 @@ input[aria-invalid="true"] { border-color: #b63341; }
 .formula { max-width: 100%; margin: 12px 0 15px; padding: 12px clamp(6px, 1vw, 12px); background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; color: var(--ink); }
 .formula math { font-family: "Cambria Math", math; font-size: clamp(1rem, 2.2vw, 1.25rem); }
 .math-inline math { font-size: 1.03em; }
+.derivation-steps { display: grid; gap: 16px; max-width: 900px; margin: 16px 0 0; padding-inline-start: 1.65rem; }
+.derivation-steps > li { min-width: 0; padding: 2px 0 8px; }
+.derivation-steps > li + li { border-top: 1px solid var(--border); padding-top: 14px; }
+.derivation-steps li::marker { color: var(--active); font-weight: 750; }
+.derivation-steps h2 { font-size: 1.1rem; }
+.derivation-steps p { margin-top: 7px; max-width: 72ch; font-size: .94rem; }
 footer { border-top: 1px solid var(--border); padding-block: 12px 24px; color: var(--muted); font-size: .87rem; }
 footer strong { color: var(--ink); }
 @media (min-width: 880px) {
@@ -114,4 +120,7 @@ footer strong { color: var(--ink); }
 @media (max-width: 365px) {
   .plot-box { padding-inline: 10px; }
   .tick-label { font-size: 10px; }
+  .derivation-steps { padding-inline-start: 1.15rem; }
+  .derivation-steps .formula math { font-size: .9rem; }
+  .derivation-steps > li:last-child .formula:first-of-type math { font-size: clamp(.8rem, 4vw, .92rem); }
 }
