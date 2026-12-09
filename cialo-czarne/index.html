@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interaktywny wykres widma Plancka i numeryczne całkowanie mocy promieniowania ciała doskonale czarnego.">
+  <title>Widmo ciała doskonale czarnego</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="planck.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <p class="course">Fizyka II <span> / </span> Zadanie 2*</p>
+      <h1>Widmo ciała doskonale czarnego</h1>
+      <p>Zmień temperaturę, wybierz przedział długości fal i sprawdź, jaki udział w całkowitej mocy ma to pasmo.</p>
+    </header>
+
+    <div class="workspace">
+      <section class="plot-box" aria-labelledby="plot-title">
+        <div class="plot-header">
+          <div>
+            <h2 id="plot-title">Widmo Plancka</h2>
+            <p id="axis-caption">Gęstość energii na jednostkę częstotliwości [J·s/m³]</p>
+          </div>
+          <button type="button" class="view-button" id="area" aria-pressed="false">Pokaż całkowanie</button>
+        </div>
+        <svg id="chart" role="img" aria-labelledby="chart-title chart-description"></svg>
+        <div class="legend">
+          <span class="legend-line"><i></i><span id="legend-current">5800 K</span></span>
+          <span class="legend-line compare" id="legend-reference" hidden><i></i>3000 K</span>
+          <span class="legend-line selection"><i></i>Wybrane pasmo</span>
+        </div>
+        <p id="chart-tip">Przeciągnij krawędź pasma na wykresie lub wpisz dokładne granice w panelu.</p>
+        <p id="peak"></p>
+      </section>
+
+      <section class="controls" aria-label="Ustawienia i wynik">
+        <div class="temperature">
+          <h2>Temperatura</h2>
+          <label class="temperature-value" for="temp">
+            <span class="visually-hidden">Temperatura w kelwinach</span>
+            <input id="temp" type="number" min="300" max="20000" step="1" value="5800" inputmode="numeric">
+            <span>K</span>
+          </label>
+          <label for="slider" class="visually-hidden">Suwak temperatury, od 300 do 20 000 K</label>
+          <input id="slider" type="range" min="300" max="20000" step="1" value="5800">
+          <div class="presets" aria-label="Przykładowe temperatury">
+            <button type="button" data-temp="3000">3000 K</button>
+            <button type="button" data-temp="5800">5800 K</button>
+            <button type="button" data-temp="10000">10 000 K</button>
+          </div>
+          <label class="check"><input type="checkbox" id="compare"> Porównaj z krzywą dla 3000 K</label>
+        </div>
+
+        <div class="band">
+          <h2>Przedział długości fal</h2>
+          <div class="boundaries">
+            <label for="min">Od [nm]<input id="min" type="number" min="1" max="200000" step="any" value="400" inputmode="decimal"></label>
+            <label for="max">Do [nm]<input id="max" type="number" min="1" max="200000" step="any" value="700" inputmode="decimal"></label>
+          </div>
+          <div class="presets" aria-label="Przykładowe pasma">
+            <button type="button" data-band="100,400">UV</button>
+            <button type="button" data-band="400,700">Widzialne</button>
+            <button type="button" data-band="700,2500">Bliska IR</button>
+          </div>
+          <p id="error" class="error" role="status" hidden></p>
+        </div>
+
+        <div class="result">
+          <p>Udział w całkowitej mocy</p>
+          <output id="share" for="temp slider min max" aria-live="polite">—</output>
+          <p id="result-band"></p>
+          <p id="integrals" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <details class="method">
+      <summary>Jak program liczy procent mocy?</summary>
+      <div class="method-body">
+        <div>
+          <h2>Co widać na wykresie?</h2>
+          <p>Domyślnie na osi poziomej jest długość fali λ, ale na osi pionowej jest gęstość energii na jednostkę <strong>częstotliwości</strong> u<sub>ν</sub>(c/λ), w J·s/m³. Na tym wykresie złoty pas tylko zaznacza zakres — jego pole nie daje mocy.</p>
+          <p>W trybie całkowania przeliczamy gęstość na jednostkę <strong>długości fali</strong>: u<sub>λ</sub> = u<sub>ν</sub> · c/λ² (dla λ w metrach). Mnożnik to wartość bezwzględna pochodnej |dν/dλ|. Oś w tym widoku podaje gęstość na nanometr.</p>
+        </div>
+        <div>
+          <h2>Co jest całkowane?</h2>
+          <p>Program dzieli całkę z u<sub>λ</sub> w wybranym paśmie przez całkę po wszystkich długościach fal i mnoży wynik przez 100%. Przeliczenie gęstości energii na moc emitowaną z jednostki powierzchni daje ten sam czynnik c/4 w obu całkach, więc się skraca.</p>
+          <p>Do rachunku używamy podstawienia x = hc/(λk<sub>B</sub>T) i numerycznej metody Simpsona dla x³/(eˣ − 1). Mianownik liczymy niezależnie od zakresu wykresu: od x = 0 do 80, gdzie dalszy ogon jest zaniedbywalny. Dla kontroli całka całkowita powinna być bliska π⁴/15.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+  <footer>Autor: <strong>Marcin Podyma</strong></footer>
+</body>
+</html>
