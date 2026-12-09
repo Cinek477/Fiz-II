@@ -134,6 +134,50 @@ const LESSONS = [
       "W Faradayu liczy się zmiana strumienia, nie sam strumień. W Lenzu przeciwdziałasz zmianie: gdy pole zewnętrzne maleje, pole indukowane może mieć ten sam zwrot.",
       "B to indukcja magnetyczna [T], a L to indukcyjność [H]. Nazwy podobne, wielkości różne."
     ],
+    "examAnswers": [
+      [
+        "1. Podaj prawo Ampère’a.",
+        "∮ B⃗ · dℓ⃗ = μ₀I_obj",
+        [
+          "W magnetostatyce w próżni cyrkulacja pola B po zamkniętym konturze jest równa μ₀ razy algebraiczna suma prądów przebijających rozpiętą na nim powierzchnię.",
+          "Dodatni zwrot prądu względem obiegu konturu ustalasz prawą dłonią. Dla zmiennego E pełne prawo Ampère’a–Maxwella ma dodatkowy składnik μ₀ε₀·dΦ_E/dt."
+        ]
+      ],
+      [
+        "2. Jak zależy pole prostego przewodu od odległości?",
+        "B(r) = μ₀|I|/(2πr)",
+        [
+          "Dla długiego prostego przewodu w próżni wybierz okrąg o promieniu r wokół osi. Pole jest styczne i ma na nim stały moduł, więc całka Ampère’a daje B·2πr = μ₀|I|.",
+          "Pole na zewnątrz przewodu maleje jak 1/r, nie 1/r². Kierunek: kciuk prawej dłoni wzdłuż umownego prądu, palce pokazują obieg B."
+        ]
+      ],
+      [
+        "3. Czym jest prąd i jak zależy od szybkości elektronów?",
+        "I = dQ/dt,   I (średnie) = ΔQ/Δt,   |I| = neSv_d",
+        [
+          "Prąd mówi, ile ładunku przechodzi przez przekrój w jednostce czasu. Jednostka: 1 A = 1 C/s.",
+          "W czasie Δt przez przekrój S przechodzi N = nSv_dΔt elektronów. Wartość przeniesionego ładunku to |ΔQ| = Ne. Po podzieleniu przez Δt otrzymujesz |I| = neSv_d.",
+          "n to liczba elektronów na jednostkę objętości, e to wartość ładunku elektronu, a v_d to szybkość dryfu. Elektrony dryfują przeciwnie do umownego kierunku prądu."
+        ]
+      ],
+      [
+        "4. Wyprowadź wzór na siłę Lorentza.",
+        "F⃗ = q(E⃗ + v⃗ × B⃗),   |F_B| = |q|vB·sin α",
+        [
+          "Zacznij od siły na prosty odcinek przewodu w jednorodnym B: F⃗_przew = Iℓ⃗ × B⃗, gdzie ℓ⃗ wskazuje umowny kierunek prądu, a I jest jego dodatnią wartością.",
+          "Dla N jednakowych nośników o ładunku q i prędkości dryfu v⃗_d mamy Iℓ⃗ = Nqv⃗_d. Po podstawieniu F⃗_przew = Nq(v⃗_d × B⃗). Podziel przez N: na jeden nośnik przypada magnetyczna siła q(v⃗ × B⃗).",
+          "Dodaj siłę elektryczną qE⃗. Dla elektronu zwrot siły magnetycznej jest przeciwny do v⃗ × B⃗. Kąt α jest między v⃗ i B⃗; sama siła magnetyczna nie zmienia szybkości."
+        ]
+      ],
+      [
+        "5. Jaka siła działa na przewody z przeciwnymi prądami?",
+        "Odpychają się: F/ℓ = μ₀|I₁I₂|/(2πd)",
+        [
+          "Dla dwóch długich równoległych przewodów w próżni, oddalonych o d, pole pierwszego przy drugim wynosi B₁ = μ₀|I₁|/(2πd).",
+          "Pole jest prostopadłe do przewodu, więc na odcinek ℓ działa siła o wartości |I₂|ℓB₁. Oba przewody odpychają się wzdłuż prostej je łączącej, z jednakową wartością i przeciwnymi zwrotami sił. Zgodne prądy się przyciągają."
+        ]
+      ]
+    ],
     "recall": [
       [
         "Kiedy siła magnetyczna na ładunek znika?",

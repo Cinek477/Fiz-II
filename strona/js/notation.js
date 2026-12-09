@@ -1,7 +1,7 @@
 // Czytelna notacja bez zależności: nie każdy font obsługuje łączoną strzałkę nad wektorem.
 function physicsText(text) {
   const fragment = document.createDocumentFragment();
-  const notation = /([A-Za-z])⃗|_([a-zA-Z0-9]+)|([∫∮∯])/g;
+  const notation = /([A-Za-zℓ])⃗|_([a-zA-Z0-9]+)|([∫∮∯])/g;
   let end = 0;
   for (const match of text.matchAll(notation)) {
     fragment.append(text.slice(end, match.index));

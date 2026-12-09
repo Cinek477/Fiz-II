@@ -20,6 +20,11 @@ assert.equal(bank.length, 30);
 assert.equal(archive.length, 6);
 const topics = new Set(lessons.map(lesson => lesson.id));
 assert.equal(topics.size, 6);
+const magnetism = lessons.find(lesson => lesson.id === "indukcja");
+assert.equal(magnetism.examAnswers.length, 5);
+magnetism.examAnswers.forEach(([prompt, equation, steps], i) => {
+  assert.ok(prompt.startsWith(`${i + 1}. `) && equation && steps.length >= 2, prompt);
+});
 for (const lesson of lessons) {
   assert.ok(lesson.laws.length >= 4, lesson.title);
   assert.ok(lesson.examples.length >= 2 && lesson.recall.length >= 3, lesson.title);

@@ -1,4 +1,4 @@
-# Kolos 2 – Cewki, drgania i fale EM
+# Kolos 2 – Magnetyzm, cewki, drgania i fale EM
 
 ## 0. Zasady, które ratują punkty
 > [!warning] Pamiętaj
@@ -6,6 +6,56 @@
 > 2. Obwody: zawsze zaczynasz od **II prawa Kirchhoffa** (suma napięć w oczku = 0).
 > 3. Wyprowadzenia: napisz **wzór wyjściowy**, potem kroki – za same kroki są punkty.
 > 4. Na końcu sprawdź jednostkę i czy wynik ma sens.
+
+---
+
+## Magnetyzm — odpowiedzi do pięciu pytań otwartych
+
+### 1. Podaj prawo Ampère’a
+
+W magnetostatyce w próżni **cyrkulacja pola magnetycznego po zamkniętym konturze** jest równa $\mu_0$ razy algebraiczna suma prądów przebijających rozpiętą na nim powierzchnię:
+
+$$\oint_C \vec B\cdot d\vec\ell=\mu_0 I_{\mathrm{obj}}.$$
+
+Zwrot obiegu konturu i dodatni zwrot przebijającego go prądu wiąże reguła prawej dłoni. Gdy pole elektryczne zmienia się w czasie, w prawie Ampère’a–Maxwella pojawia się dodatkowy składnik $\mu_0\varepsilon_0\,d\Phi_E/dt$.
+
+### 2. Pole magnetyczne długiego prostego przewodu
+
+Dla bardzo długiego prostego przewodu w próżni z prądem $I$ wybierz okrąg o promieniu $r$ ze środkiem na osi przewodu. Z symetrii $B$ jest stałe na tym okręgu, a $\vec B$ jest do niego styczne. Stąd dla wartości pola:
+
+$$B\,(2\pi r)=\mu_0 |I|\qquad\Rightarrow\qquad \boxed{B(r)=\frac{\mu_0|I|}{2\pi r}}.$$
+
+Pole maleje jak $1/r$, nie jak $1/r^2$. Kciuk prawej dłoni wskazuje umowny kierunek prądu, a zgięte palce pokazują obieg pola. $r$ to odległość od osi na zewnątrz przewodu.
+
+### 3. Czym jest prąd i jak zależy od szybkości elektronów?
+
+Natężenie prądu mówi, ile ładunku przepływa przez przekrój na jednostkę czasu: $I=dQ/dt$, a średnie natężenie to $\overline I=\Delta Q/\Delta t$. Jednostka: $1\,\mathrm A=1\,\mathrm{C/s}$.
+
+Niech $n$ oznacza liczbę elektronów na jednostkę objętości, $S$ pole przekroju, $e$ wartość ładunku elektronu, a $v_d$ szybkość dryfu. W czasie $\Delta t$ przez przekrój przechodzi $N=nSv_d\Delta t$ elektronów:
+
+$$|\Delta Q|=N e=n e S v_d\Delta t\qquad\Rightarrow\qquad \boxed{|I|=n e S v_d}.$$
+
+Elektrony dryfują **przeciwnie** do umownego kierunku prądu. Szybkość dryfu to nie szybkość chaotycznego ruchu elektronów.
+
+### 4. Wyprowadź wzór na siłę Lorentza
+
+Zacznij od siły magnetycznej na prosty odcinek przewodu w jednorodnym polu: $\vec F_{\mathrm{przew}}=I\,\vec\ell\times\vec B$, gdzie $\vec\ell$ wskazuje umowny kierunek prądu, a $I$ jest jego dodatnią wartością. Jeżeli odcinek zawiera $N$ jednakowych nośników o ładunku $q$ i średniej prędkości dryfu $\vec v_d$, to $I\vec\ell=Nq\vec v_d$. Znak $q<0$ odwraca kierunek prądu względem ruchu elektronów.
+
+$$\vec F_{\mathrm{przew}}=(Nq\vec v_d)\times\vec B=Nq(\vec v_d\times\vec B).$$
+
+Dzieląc przez $N$, dostajemy magnetyczną siłę na jeden nośnik w tym modelu: $\vec F_B=q\,\vec v\times\vec B$. Po dodaniu siły elektrycznej $q\vec E$ pełna siła Lorentza wynosi:
+
+$$\boxed{\vec F=q(\vec E+\vec v\times\vec B)},\qquad |\vec F_B|=|q|vB\sin\alpha.$$
+
+$\alpha$ to kąt między $\vec v$ a $\vec B$. Dla elektronu zwrot siły jest przeciwny do $\vec v\times\vec B$. Sama siła magnetyczna nie zmienia szybkości ładunku, bo jest prostopadła do jego prędkości.
+
+### 5. Dwa równoległe przewody z przeciwnymi prądami
+
+**Odpychają się.** Dla długich równoległych przewodów w próżni, oddalonych o $d$, pole pierwszego w miejscu drugiego to $B_1=\mu_0|I_1|/(2\pi d)$. To pole jest prostopadłe do drugiego przewodu, więc $\sin 90^\circ=1$ i dla odcinka o długości $\ell$:
+
+$$F_2=|I_2|\,\ell B_1\qquad\Rightarrow\qquad \boxed{\frac{F}{\ell}=\frac{\mu_0|I_1 I_2|}{2\pi d}}.$$
+
+Siły mają jednakowe wartości i przeciwne zwroty, wzdłuż prostej łączącej przewody. Przy prądach przeciwnych każdy przewód jest odpychany od drugiego; przy zgodnych przewody się przyciągają.
 
 ---
 

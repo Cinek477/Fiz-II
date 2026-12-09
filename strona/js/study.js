@@ -73,6 +73,15 @@ function renderStudy(topic, completed, save, focus) {
   traps.append(list(lesson.traps));
   const recall = block("Odpowiedz bez podglądania");
   for (const [prompt, answer] of lesson.recall) recall.append(disclose(prompt, node("p", answer)));
+  const exam = [];
+  if (lesson.examAnswers?.length) {
+    const section = block("Kolos 2: pięć pytań z magnetyzmu");
+    section.append(node("p", "Spróbuj odpowiedzieć na głos. Następnie odsłoń wzór i sprawdź uzasadnienie."));
+    for (const [prompt, equation, steps] of lesson.examAnswers) {
+      section.append(disclose(prompt, node("p", equation, "lesson-equation"), list(steps, "ol")));
+    }
+    exam.push(section);
+  }
 
   const actions = node("footer", "", "lesson-actions");
   const done = node("button", "", "btn");
@@ -91,7 +100,7 @@ function renderStudy(topic, completed, save, focus) {
   actions.append(done, link("Ćwicz ten dział", "#kolokwium/" + lesson.id, "btn lesson-practice"));
   if (next) actions.append(link("Następny dział: " + next.title, "#nauka/" + next.id, "lesson-next"));
   else actions.append(link("Zrób próbny test", "#kolokwium", "lesson-next"));
-  article.replaceChildren(header, laws, examples, traps, recall, actions);
+  article.replaceChildren(header, laws, ...exam, examples, traps, recall, actions);
   if (focus) {
     title.focus({ preventScroll: true });
     title.scrollIntoView({ block: "start" });
