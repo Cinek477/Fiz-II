@@ -43,6 +43,7 @@ button { cursor: pointer; }
 .grid-line { stroke: oklch(39% .048 245); }
 .axis-line { stroke: oklch(66% .029 230); }
 .tick-label { fill: var(--board-text); font-size: 11px; }
+.vertical-label { font-weight: 550; }
 .current-curve, .reference-curve, .peak-guide, .band-edge { fill: none; }
 .current-curve { stroke: var(--curve); stroke-width: 2.7; }
 .reference-curve { stroke: var(--reference); stroke-dasharray: 6 4; stroke-width: 2; }

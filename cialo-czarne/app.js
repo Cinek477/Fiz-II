@@ -26,7 +26,7 @@ function renderChart() {
   const { temperature, bounds: [lo, hi], area, compare } = state;
   const width = Math.max(270, chart.clientWidth);
   const height = chart.clientHeight || 390;
-  const left = width < 440 ? 42 : 53;
+  const left = width < 440 ? 57 : 67;
   const right = width - 15, top = 20, bottom = height - 46;
   const comparison = compare && temperature !== 3000;
   const currentPeak = peakWavelength(temperature, area);
@@ -56,6 +56,7 @@ function renderChart() {
   const plotPath = temp => "M" + points.map(p => xy(p, temp)).join(" L");
   const selectionStart = x(lo), selectionEnd = x(hi);
   const labelUnit = area ? "J/(m³·nm)" : "J·s/m³";
+  const labelIndex = area ? "λ" : "ν";
   const grid = [];
   for (let i = 0; i <= Math.round(yMax / yStep); i++) {
     const value = yStep * i;
@@ -70,10 +71,11 @@ function renderChart() {
   chart.innerHTML = `
     <title id="chart-title">Widmo Plancka w temperaturze ${temperature} K</title>
     <desc id="chart-description">Długość fali w nanometrach. Zaznaczony przedział: ${human(lo)}–${human(hi)} nm.
-      Gęstość ${area ? "na jednostkę długości fali" : "na jednostkę częstotliwości"}.</desc>
+      Oś pionowa: gęstość spektralna energii ${area ? "na jednostkę długości fali" : "na jednostkę częstotliwości"}, w ${labelUnit}.</desc>
     <defs><clipPath id="plot-clip"><rect x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/></clipPath></defs>
     <g class="tick-label">${grid.join("")}
-      <text x="${left}" y="12">×10<tspan dy="-4" font-size="9">${yExponent}</tspan><tspan dy="4"> ${labelUnit}</tspan></text>
+      <text x="${left}" y="12">×10<tspan baseline-shift="super" font-size="9">${yExponent}</tspan></text>
+      <text class="vertical-label" transform="translate(14 ${(top + bottom) / 2}) rotate(-90)" text-anchor="middle">Gęstość spektralna energii u<tspan baseline-shift="sub" font-size="8">${labelIndex}</tspan> [${labelUnit}]</text>
       <text x="${(left + right) / 2}" y="${height - 5}" text-anchor="middle">Długość fali λ [nm]</text>
     </g>
     <g clip-path="url(#plot-clip)">
