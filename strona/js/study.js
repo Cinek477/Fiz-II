@@ -1,8 +1,8 @@
-const STUDY_ARCHIVE = { id: "kolos2-23-24", title: "Odpowiedzi do kolosa 2 — rok 23/24" };
+const STUDY_ARCHIVE = { id: "kolos2-23-24", title: "Odpowiedzi do kolosa 2 — rok 23/24", href: "./odpowiedzi-kolos2.html" };
 
 function renderStudy(topic, completed, save, focus) {
   const indexItems = [...LESSONS, STUDY_ARCHIVE];
-  const lesson = indexItems.find(item => item.id === topic) ?? LESSONS[0];
+  const lesson = LESSONS.find(item => item.id === topic) ?? LESSONS[0];
   const next = LESSONS[LESSONS.indexOf(lesson) + 1];
   const node = (tag, text, cls) => {
     const element = document.createElement(tag);
@@ -44,7 +44,7 @@ function renderStudy(topic, completed, save, focus) {
     progress.textContent = `${LESSONS.filter(item => completed[item.id]).length}/${LESSONS.length} przerobionych`;
     topics.replaceChildren(...indexItems.map(item => {
       const li = node("li");
-      const anchor = link(item.title, "#nauka/" + item.id);
+      const anchor = link(item.title, item.href ?? "#nauka/" + item.id);
       if (item === lesson) anchor.setAttribute("aria-current", "page");
       if (item !== STUDY_ARCHIVE && completed[item.id]) anchor.append(node("span", "Przerobiony", "study-done"));
       li.append(anchor);
@@ -53,7 +53,10 @@ function renderStudy(topic, completed, save, focus) {
     select.replaceChildren(...indexItems.map(item => new Option(item.title, item.id, false, item === lesson)));
   }
   updateIndex();
-  select.onchange = () => { location.hash = "nauka/" + select.value; };
+  select.onchange = () => {
+    if (select.value === STUDY_ARCHIVE.id) location.assign(STUDY_ARCHIVE.href);
+    else location.hash = "nauka/" + select.value;
+  };
 
   const title = node("h2", lesson.title);
   title.tabIndex = -1;
@@ -65,18 +68,6 @@ function renderStudy(topic, completed, save, focus) {
       title.focus({ preventScroll: true });
       title.scrollIntoView({ block: "start" });
     }
-  }
-  if (lesson === STUDY_ARCHIVE) {
-    header.append(title, node("p", "Archiwalne pytania z materiałów do kolokwium. Kliknij pytanie, aby odsłonić odpowiedź i uzasadnienie.", "lesson-lead"));
-    const test = block("Test 23/24: sześć pytań");
-    QUIZ_ARCHIVE.forEach(([, question, answer, , solution], i) => {
-      test.append(disclose(`${i + 1}. ${question}`, node("p", answer, "lesson-equation"), node("p", solution)));
-    });
-    const magnetism = block("Magnetyzm: pięć pytań otwartych");
-    addMagnetismAnswers(magnetism, LESSONS.find(item => item.id === "indukcja").examAnswers);
-    article.replaceChildren(header, test, magnetism);
-    focusTitle();
-    return;
   }
   header.append(title, node("p", lesson.lead, "lesson-lead"), list(lesson.goals));
 

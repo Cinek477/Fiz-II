@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { execFileSync } = require("node:child_process");
 
 const root = path.join(__dirname, "..");
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
@@ -41,4 +42,5 @@ for (const [id, file] of Object.entries({
 })) {
   assert.equal(notes[id], read("materialy/" + file), `${file}: uruchom node scripts/build-notes.js`);
 }
-console.log("OK: odnośniki, 6 lekcji, 36 pytań i aktualność pliku notatek");
+execFileSync(process.execPath, [path.join(__dirname, "build-archive.js"), "--check"], { stdio: "inherit" });
+console.log("OK: odnośniki, 6 lekcji, 36 pytań, aktualność notatek i strony odpowiedzi");

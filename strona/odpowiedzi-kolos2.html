@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Wygenerowano przez scripts/build-archive.js. -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odpowiedzi do kolosa 2 — rok 23/24</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/study.css">
+</head>
+<body>
+  <header class="top pad">
+    <div class="top-in">
+      <a class="brand" href="index.html#nauka">Fizyka II</a>
+      <nav aria-label="Nawigacja"><a class="tab" href="index.html#nauka">Wróć do nauki</a></nav>
+    </div>
+  </header>
+  <main class="pad">
+    <article class="lesson">
+      <header>
+        <h1 class="page-title">Odpowiedzi do kolosa 2 — rok 23/24</h1>
+        <p class="lesson-lead">Archiwalny test i dodatkowe pytania z magnetyzmu. Odpowiedzi są od razu widoczne; kliknij pytanie, aby je zwinąć.</p>
+        <p><a href="#test">Test 23/24</a> · <a href="#magnetyzm">Pytania z magnetyzmu</a></p>
+      </header>
+      <section class="lesson-block" id="test">
+        <h2>Test 23/24: sześć pytań</h2>
+        <details open>
+          <summary>1. Obwód LC ma oscylować z częstotliwością 225 kHz. Indukcyjność wynosi 1 mH. Wyznacz pojemność kondensatora.</summary>
+          <p class="lesson-equation">Około 0,500 nF</p>
+          <p>C = 1/[(2πf)²L] = 1/[(2π·225 000)²·0,001] ≈ 5,00·10⁻¹⁰ F. Wynik około 19,8 nF dostaniesz po pominięciu 2π.</p>
+        </details>
+        <details open>
+          <summary>2. Fala EM w próżni ma postać E(x,t) = E₀ sin(kx − ωt), gdzie k = 10¹⁰ m⁻¹. Jaka jest częstotliwość?</summary>
+          <p class="lesson-equation">Około 4,77·10¹⁷ Hz</p>
+          <p>ω = ck ≈ 3,00·10¹⁸ rad/s. Częstotliwość f = ω/(2π), nie samo ω. Założenie próżni podaje prędkość: bez prędkości fali samo k nie wystarczy.</p>
+        </details>
+        <details open>
+          <summary>3. Jakim polem jest zawsze pole magnetyczne ze względu na źródła? Zapisz warunek matematyczny.</summary>
+          <p class="lesson-equation">Bezźródłowym: ∇·<span class="physics-vector">B<span aria-hidden="true">→</span></span> = 0.</p>
+          <p>Całkowity strumień B przez dowolną zamkniętą powierzchnię jest równy zero. Bezźródłowe nie znaczy bezwirowe; rotacja B może być niezerowa.</p>
+        </details>
+        <details open>
+          <summary>4. Które równanie Maxwella odpowiada prawu Ampère’a? Podaj postać w próżni, uwzględniając zmienne pole elektryczne.</summary>
+          <p class="lesson-equation">∮ <span class="physics-vector">B<span aria-hidden="true">→</span></span>·d<span class="physics-vector">ℓ<span aria-hidden="true">→</span></span> = μ₀I<sub>obj</sub> + μ₀ε₀·dΦ<sub>E</sub>/dt</p>
+          <p>Prawo Ampère’a–Maxwella wiąże cyrkulację pola B z prądem i zmianą strumienia elektrycznego przez powierzchnię rozpiętą na konturze całkowania. Dla magnetostatyki drugi składnik znika.</p>
+        </details>
+        <details open>
+          <summary>5. Dla E(x,t) = E₀ sin(ωt − kx) po upływie T/2 faza ma wzrosnąć o π/4 (bez dodawania pełnych cykli). Jakie dodatnie przesunięcie Δx jest potrzebne?</summary>
+          <p class="lesson-equation">3λ/8</p>
+          <p>Δφ = π − kΔx = π/4, więc kΔx = 3π/4. Po podzieleniu przez k = 2π/λ dostajesz 3λ/8. Gdyby faza miała zmaleć o π/4, wyszłoby 5λ/8.</p>
+        </details>
+        <details open>
+          <summary>6. Jaką długość ma fala radiowa o częstotliwości 225 kHz w próżni?</summary>
+          <p class="lesson-equation">Około 1,33 km</p>
+          <p>λ = c/f = 3,00·10⁸/(225·10³) m ≈ 1333 m.</p>
+        </details>
+      </section>
+      <section class="lesson-block" id="magnetyzm">
+        <h2>Magnetyzm: pięć pytań otwartych</h2>
+        <details open>
+          <summary>1. Podaj prawo Ampère’a.</summary>
+          <p class="lesson-equation">∮ <span class="physics-vector">B<span aria-hidden="true">→</span></span> · d<span class="physics-vector">ℓ<span aria-hidden="true">→</span></span> = μ₀I<sub>obj</sub></p>
+          <ol><li>W magnetostatyce w próżni cyrkulacja pola B po zamkniętym konturze jest równa μ₀ razy algebraiczna suma prądów przebijających rozpiętą na nim powierzchnię.</li><li>Dodatni zwrot prądu względem obiegu konturu ustalasz prawą dłonią. Dla zmiennego E pełne prawo Ampère’a–Maxwella ma dodatkowy składnik μ₀ε₀·dΦ<sub>E</sub>/dt.</li></ol>
+        </details>
+        <details open>
+          <summary>2. Jak zależy pole prostego przewodu od odległości?</summary>
+          <p class="lesson-equation">B(r) = μ₀|I|/(2πr)</p>
+          <ol><li>Dla długiego prostego przewodu w próżni wybierz okrąg o promieniu r wokół osi. Pole jest styczne i ma na nim stały moduł, więc całka Ampère’a daje B·2πr = μ₀|I|.</li><li>Pole na zewnątrz przewodu maleje jak 1/r, nie 1/r². Kierunek: kciuk prawej dłoni wzdłuż umownego prądu, palce pokazują obieg B.</li></ol>
+        </details>
+        <details open>
+          <summary>3. Czym jest prąd i jak zależy od szybkości elektronów?</summary>
+          <p class="lesson-equation">I = dQ/dt,   I (średnie) = ΔQ/Δt,   |I| = neSv<sub>d</sub></p>
+          <ol><li>Prąd mówi, ile ładunku przechodzi przez przekrój w jednostce czasu. Jednostka: 1 A = 1 C/s.</li><li>W czasie Δt przez przekrój S przechodzi N = nSv<sub>d</sub>Δt elektronów. Wartość przeniesionego ładunku to |ΔQ| = Ne. Po podzieleniu przez Δt otrzymujesz |I| = neSv<sub>d</sub>.</li><li>n to liczba elektronów na jednostkę objętości, e to wartość ładunku elektronu, a v<sub>d</sub> to szybkość dryfu. Elektrony dryfują przeciwnie do umownego kierunku prądu.</li></ol>
+        </details>
+        <details open>
+          <summary>4. Wyprowadź wzór na siłę Lorentza.</summary>
+          <p class="lesson-equation"><span class="physics-vector">F<span aria-hidden="true">→</span></span> = q(<span class="physics-vector">E<span aria-hidden="true">→</span></span> + <span class="physics-vector">v<span aria-hidden="true">→</span></span> × <span class="physics-vector">B<span aria-hidden="true">→</span></span>),   |F<sub>B</sub>| = |q|vB·sin α</p>
+          <ol><li>Zacznij od siły na prosty odcinek przewodu w jednorodnym B: <span class="physics-vector">F<span aria-hidden="true">→</span></span><sub>przew</sub> = I<span class="physics-vector">ℓ<span aria-hidden="true">→</span></span> × <span class="physics-vector">B<span aria-hidden="true">→</span></span>, gdzie <span class="physics-vector">ℓ<span aria-hidden="true">→</span></span> wskazuje umowny kierunek prądu, a I jest jego dodatnią wartością.</li><li>Dla N jednakowych nośników o ładunku q i prędkości dryfu <span class="physics-vector">v<span aria-hidden="true">→</span></span><sub>d</sub> mamy I<span class="physics-vector">ℓ<span aria-hidden="true">→</span></span> = Nq<span class="physics-vector">v<span aria-hidden="true">→</span></span><sub>d</sub>. Po podstawieniu <span class="physics-vector">F<span aria-hidden="true">→</span></span><sub>przew</sub> = Nq(<span class="physics-vector">v<span aria-hidden="true">→</span></span><sub>d</sub> × <span class="physics-vector">B<span aria-hidden="true">→</span></span>). Podziel przez N: na jeden nośnik przypada magnetyczna siła q(<span class="physics-vector">v<span aria-hidden="true">→</span></span> × <span class="physics-vector">B<span aria-hidden="true">→</span></span>).</li><li>Dodaj siłę elektryczną q<span class="physics-vector">E<span aria-hidden="true">→</span></span>. Dla elektronu zwrot siły magnetycznej jest przeciwny do <span class="physics-vector">v<span aria-hidden="true">→</span></span> × <span class="physics-vector">B<span aria-hidden="true">→</span></span>. Kąt α jest między <span class="physics-vector">v<span aria-hidden="true">→</span></span> i <span class="physics-vector">B<span aria-hidden="true">→</span></span>; sama siła magnetyczna nie zmienia szybkości.</li></ol>
+        </details>
+        <details open>
+          <summary>5. Jaka siła działa na przewody z przeciwnymi prądami?</summary>
+          <p class="lesson-equation">Odpychają się: F/ℓ = μ₀|I₁I₂|/(2πd)</p>
+          <ol><li>Dla dwóch długich równoległych przewodów w próżni, oddalonych o d, pole pierwszego przy drugim wynosi B₁ = μ₀|I₁|/(2πd).</li><li>Pole jest prostopadłe do przewodu, więc na odcinek ℓ działa siła o wartości |I₂|ℓB₁. Oba przewody odpychają się wzdłuż prostej je łączącej, z jednakową wartością i przeciwnymi zwrotami sił. Zgodne prądy się przyciągają.</li></ol>
+        </details>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

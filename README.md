@@ -37,3 +37,5 @@ Po zmianie materiałów w Markdown odśwież dane podglądu i sprawdź projekt:
 node scripts/build-notes.js
 node scripts/check.js
 ```
+
+Po zmianie pytań archiwalnych w `strona/data/` odśwież także stronę odpowiedzi działającą bez JavaScriptu: `node scripts/build-archive.js`.

@@ -162,6 +162,10 @@ const setCurrent=(link, value)=>value?link.setAttribute("aria-current","page"):l
 $("skip-to-main").onclick=event=>{event.preventDefault();$("main").focus()};
 function route(){
   const [page,topic]=location.hash.slice(1).split("/");
+  if(page==="nauka" && topic===STUDY_ARCHIVE.id){
+    location.replace(STUDY_ARCHIVE.href);
+    return;
+  }
   const previous=view;
   view=VIEWS.includes(page)?page:"nauka";
   const library=LIBRARY_VIEWS.includes(view);
@@ -171,7 +175,7 @@ function route(){
   VIEWS.forEach(v=>$("v-"+v).hidden=v!==view);
   if(view!==previous)window.scrollTo(0,0);
   if(view==="nauka"){
-    const selected=topic===STUDY_ARCHIVE.id ? topic : LESSONS.find(item=>item.id===topic)?.id ?? LESSONS[0].id;
+    const selected=LESSONS.find(item=>item.id===topic)?.id ?? LESSONS[0].id;
     if(selected!==currentLesson || previous!==view){
       renderStudy(selected,completed,state=>store.set("fizyka-lessons-done",state),Boolean(currentLesson&&topic));
       currentLesson=selected;
