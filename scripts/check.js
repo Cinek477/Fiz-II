@@ -8,7 +8,8 @@ const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const html = read("strona/index.html");
 for (const [, target] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!target.startsWith("#")) {
-    assert.ok(fs.existsSync(path.resolve(root, "strona", decodeURIComponent(target))), target);
+    const asset = target.split(/[?#]/, 1)[0];
+    assert.ok(fs.existsSync(path.resolve(root, "strona", decodeURIComponent(asset))), target);
   }
 }
 const { lessons, bank, archive } = vm.runInNewContext([

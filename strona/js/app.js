@@ -171,7 +171,7 @@ function route(){
   VIEWS.forEach(v=>$("v-"+v).hidden=v!==view);
   if(view!==previous)window.scrollTo(0,0);
   if(view==="nauka"){
-    const selected=LESSONS.find(item=>item.id===topic)?.id ?? LESSONS[0].id;
+    const selected=topic===STUDY_ARCHIVE.id ? topic : LESSONS.find(item=>item.id===topic)?.id ?? LESSONS[0].id;
     if(selected!==currentLesson || previous!==view){
       renderStudy(selected,completed,state=>store.set("fizyka-lessons-done",state),Boolean(currentLesson&&topic));
       currentLesson=selected;

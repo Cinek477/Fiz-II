@@ -1,5 +1,8 @@
+const STUDY_ARCHIVE = { id: "kolos2-23-24", title: "Odpowiedzi do kolosa 2 — rok 23/24" };
+
 function renderStudy(topic, completed, save, focus) {
-  const lesson = LESSONS.find(item => item.id === topic) ?? LESSONS[0];
+  const indexItems = [...LESSONS, STUDY_ARCHIVE];
+  const lesson = indexItems.find(item => item.id === topic) ?? LESSONS[0];
   const next = LESSONS[LESSONS.indexOf(lesson) + 1];
   const node = (tag, text, cls) => {
     const element = document.createElement(tag);
@@ -27,6 +30,11 @@ function renderStudy(topic, completed, save, focus) {
     details.append(node("summary", title), ...content);
     return details;
   };
+  const addMagnetismAnswers = (section, questions) => {
+    for (const [prompt, equation, steps] of questions) {
+      section.append(disclose(prompt, node("p", equation, "lesson-equation"), list(steps, "ol")));
+    }
+  };
   const progress = document.getElementById("study-progress");
   const topics = document.getElementById("study-topics");
   const select = document.getElementById("study-select");
@@ -34,15 +42,15 @@ function renderStudy(topic, completed, save, focus) {
 
   function updateIndex() {
     progress.textContent = `${LESSONS.filter(item => completed[item.id]).length}/${LESSONS.length} przerobionych`;
-    topics.replaceChildren(...LESSONS.map(item => {
+    topics.replaceChildren(...indexItems.map(item => {
       const li = node("li");
       const anchor = link(item.title, "#nauka/" + item.id);
       if (item === lesson) anchor.setAttribute("aria-current", "page");
-      if (completed[item.id]) anchor.append(node("span", "Przerobiony", "study-done"));
+      if (item !== STUDY_ARCHIVE && completed[item.id]) anchor.append(node("span", "Przerobiony", "study-done"));
       li.append(anchor);
       return li;
     }));
-    select.replaceChildren(...LESSONS.map(item => new Option(item.title, item.id, false, item === lesson)));
+    select.replaceChildren(...indexItems.map(item => new Option(item.title, item.id, false, item === lesson)));
   }
   updateIndex();
   select.onchange = () => { location.hash = "nauka/" + select.value; };
@@ -52,6 +60,24 @@ function renderStudy(topic, completed, save, focus) {
   title.id = "lesson-title";
   article.setAttribute("aria-labelledby", title.id);
   const header = node("header");
+  function focusTitle() {
+    if (focus) {
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: "start" });
+    }
+  }
+  if (lesson === STUDY_ARCHIVE) {
+    header.append(title, node("p", "Archiwalne pytania z materiałów do kolokwium. Kliknij pytanie, aby odsłonić odpowiedź i uzasadnienie.", "lesson-lead"));
+    const test = block("Test 23/24: sześć pytań");
+    QUIZ_ARCHIVE.forEach(([, question, answer, , solution], i) => {
+      test.append(disclose(`${i + 1}. ${question}`, node("p", answer, "lesson-equation"), node("p", solution)));
+    });
+    const magnetism = block("Magnetyzm: pięć pytań otwartych");
+    addMagnetismAnswers(magnetism, LESSONS.find(item => item.id === "indukcja").examAnswers);
+    article.replaceChildren(header, test, magnetism);
+    focusTitle();
+    return;
+  }
   header.append(title, node("p", lesson.lead, "lesson-lead"), list(lesson.goals));
 
   const laws = block("Prawa i wzory: kiedy ich użyć");
@@ -77,9 +103,7 @@ function renderStudy(topic, completed, save, focus) {
   if (lesson.examAnswers?.length) {
     const section = block("Kolos 2: pięć pytań z magnetyzmu");
     section.append(node("p", "Spróbuj odpowiedzieć na głos. Następnie odsłoń wzór i sprawdź uzasadnienie."));
-    for (const [prompt, equation, steps] of lesson.examAnswers) {
-      section.append(disclose(prompt, node("p", equation, "lesson-equation"), list(steps, "ol")));
-    }
+    addMagnetismAnswers(section, lesson.examAnswers);
     exam.push(section);
   }
 
@@ -101,8 +125,5 @@ function renderStudy(topic, completed, save, focus) {
   if (next) actions.append(link("Następny dział: " + next.title, "#nauka/" + next.id, "lesson-next"));
   else actions.append(link("Zrób próbny test", "#kolokwium", "lesson-next"));
   article.replaceChildren(header, laws, ...exam, examples, traps, recall, actions);
-  if (focus) {
-    title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: "start" });
-  }
+  focusTitle();
 }
