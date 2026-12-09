@@ -1,8 +1,9 @@
 const STUDY_ARCHIVE = { id: "kolos2-23-24", title: "Odpowiedzi do kolosa 2 — rok 23/24", href: "./odpowiedzi-kolos2.html" };
+let archiveQuestion = 0;
 
 function renderStudy(topic, completed, save, focus) {
   const indexItems = [...LESSONS, STUDY_ARCHIVE];
-  const lesson = LESSONS.find(item => item.id === topic) ?? LESSONS[0];
+  const lesson = indexItems.find(item => item.id === topic) ?? LESSONS[0];
   const next = LESSONS[LESSONS.indexOf(lesson) + 1];
   const node = (tag, text, cls) => {
     const element = document.createElement(tag);
@@ -44,7 +45,7 @@ function renderStudy(topic, completed, save, focus) {
     progress.textContent = `${LESSONS.filter(item => completed[item.id]).length}/${LESSONS.length} przerobionych`;
     topics.replaceChildren(...indexItems.map(item => {
       const li = node("li");
-      const anchor = link(item.title, item.href ?? "#nauka/" + item.id);
+      const anchor = link(item.title, "#nauka/" + item.id);
       if (item === lesson) anchor.setAttribute("aria-current", "page");
       if (item !== STUDY_ARCHIVE && completed[item.id]) anchor.append(node("span", "Przerobiony", "study-done"));
       li.append(anchor);
@@ -53,10 +54,7 @@ function renderStudy(topic, completed, save, focus) {
     select.replaceChildren(...indexItems.map(item => new Option(item.title, item.id, false, item === lesson)));
   }
   updateIndex();
-  select.onchange = () => {
-    if (select.value === STUDY_ARCHIVE.id) location.assign(STUDY_ARCHIVE.href);
-    else location.hash = "nauka/" + select.value;
-  };
+  select.onchange = () => { location.hash = "nauka/" + select.value; };
 
   const title = node("h2", lesson.title);
   title.tabIndex = -1;
@@ -68,6 +66,64 @@ function renderStudy(topic, completed, save, focus) {
       title.focus({ preventScroll: true });
       title.scrollIntoView({ block: "start" });
     }
+  }
+  if (lesson === STUDY_ARCHIVE) {
+    header.append(title);
+    const magnetism = LESSONS.find(item => item.id === "indukcja")?.examAnswers;
+    if (typeof QUIZ_ARCHIVE === "undefined" || !QUIZ_ARCHIVE.length || !magnetism?.length) {
+      header.append(node("p", "Nie udało się wczytać kart. Otwórz wersję zapasową z wszystkimi odpowiedziami."));
+      article.replaceChildren(header, link("Otwórz pełną listę odpowiedzi", STUDY_ARCHIVE.href));
+      focusTitle();
+      return;
+    }
+    const tests = QUIZ_ARCHIVE.map(([, question, equation, , solution]) => ({ question, equation, solution }));
+    const questions = tests.concat(magnetism.map(([question, equation, steps]) =>
+      ({ question: question.replace(/^\d+\. /, ""), equation, steps })));
+    const toolbar = node("div", "", "archive-toolbar");
+    const pickerLabel = node("label", "Wybierz zadanie");
+    const picker = node("select");
+    picker.id = "archive-question";
+    pickerLabel.htmlFor = picker.id;
+    const groups = [
+      ["Test 23/24", 0, tests.length],
+      ["Magnetyzm", tests.length, questions.length]
+    ];
+    for (const [label, start, end] of groups) {
+      const group = node("optgroup");
+      group.label = label;
+      questions.slice(start, end).forEach(({question}, i) => group.append(new Option(`${i + 1}. ${question}`, String(start + i))));
+      picker.append(group);
+    }
+    toolbar.append(pickerLabel, picker);
+
+    const actions = node("div", "", "archive-actions");
+    const previous = node("button", "Poprzednie", "btn");
+    const nextQuestion = node("button", "Następne", "btn");
+    previous.type = nextQuestion.type = "button";
+    const position = node("span", "", "archive-position");
+    position.setAttribute("role", "status");
+    actions.append(previous, position, nextQuestion);
+    const card = node("div", "", "lesson-block archive-card");
+
+    function showQuestion(index) {
+      if (index < 0 || index >= questions.length) return;
+      archiveQuestion = index;
+      const [group, start, end] = groups.find(([, , end]) => index < end);
+      const {question, equation, solution, steps} = questions[index];
+      position.textContent = `${group}: ${index - start + 1} z ${end - start}`;
+      picker.value = String(index);
+      previous.disabled = index === 0;
+      nextQuestion.disabled = index === questions.length - 1;
+      card.replaceChildren(node("h3", question), node("p", equation, "lesson-equation"),
+        steps ? list(steps, "ol") : node("p", solution));
+    }
+    picker.onchange = () => showQuestion(Number(picker.value));
+    previous.onclick = () => showQuestion(archiveQuestion - 1);
+    nextQuestion.onclick = () => showQuestion(archiveQuestion + 1);
+    article.replaceChildren(header, toolbar, actions, card);
+    showQuestion(Math.min(archiveQuestion, questions.length - 1));
+    focusTitle();
+    return;
   }
   header.append(title, node("p", lesson.lead, "lesson-lead"), list(lesson.goals));
 
