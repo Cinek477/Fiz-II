@@ -91,15 +91,8 @@ input[aria-invalid="true"] { border-color: #b63341; }
 #integrals dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
 .method { border-top: 1px solid var(--border); padding-top: 15px; margin-top: 24px; }
 .method summary { cursor: pointer; width: fit-content; color: var(--active); font-weight: 650; }
-.method-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); gap: 16px clamp(22px, 4vw, 48px); padding-top: 18px; }
-.method-body h2 { font-size: 1.13rem; }
-.method-body p, .integration-steps { font-size: .94rem; margin-top: 8px; }
-.integration-steps { padding-inline-start: 1.3em; }
-.integration-steps li + li { margin-top: 7px; }
-.integration-steps li::marker { font-weight: 700; color: var(--active); }
 .formula { max-width: 100%; margin: 12px 0 15px; padding: 12px clamp(6px, 1vw, 12px); background: var(--white); border: 1px solid var(--border); border-radius: 6px; overflow-x: auto; color: var(--ink); }
 .formula math { font-family: "Cambria Math", math; font-size: clamp(1rem, 2.2vw, 1.25rem); }
-.math-inline math { font-size: 1.03em; }
 .derivation-steps { display: grid; gap: 16px; max-width: 900px; margin: 16px 0 0; padding-inline-start: 1.65rem; }
 .derivation-steps > li { min-width: 0; padding: 2px 0 8px; }
 .derivation-steps > li + li { border-top: 1px solid var(--border); padding-top: 14px; }
@@ -113,7 +106,7 @@ footer strong { color: var(--ink); }
   .expanded .controls-title { grid-column: 1 / -1; }
 }
 @media (max-width: 750px) {
-  .workspace, .method-body { grid-template-columns: minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
   #chart { height: 315px; }
   .workspace.expanded #chart { height: 465px; }
 }
