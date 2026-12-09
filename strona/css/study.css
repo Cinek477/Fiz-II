@@ -45,14 +45,7 @@ main:has(#v-nauka:not([hidden])){max-width:1120px}
 .lesson-actions .btn{flex:0 1 auto;text-align:center;text-decoration:none}
 .lesson-actions button[aria-pressed="true"],.lesson-practice{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .lesson-next{width:100%;margin-top:6px;font-size:.95rem}
-.archive-toolbar{margin-top:16px;display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
-.archive-toolbar label{font-weight:650;font-size:.92rem}
-.archive-toolbar select{min-width:0;width:100%;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:8px}
-.archive-actions{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:8px}
-.archive-actions .btn{padding-inline:9px}
-.archive-actions .btn:disabled{opacity:.55;cursor:not-allowed}
-.archive-position{text-align:center;color:var(--muted);font-size:.84rem;line-height:1.25}
-.archive-card{margin-top:14px}
+.archive-answer+.archive-answer{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:700px){
   #v-nauka{gap:18px}
   .study-heading,.study-layout{grid-template-columns:minmax(0,1fr)}

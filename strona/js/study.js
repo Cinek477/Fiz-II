@@ -1,5 +1,4 @@
 const STUDY_ARCHIVE = { id: "kolos2-23-24", title: "Odpowiedzi do kolosa 2 — rok 23/24", href: "./odpowiedzi-kolos2.html" };
-let archiveQuestion = 0;
 
 function renderStudy(topic, completed, save, focus) {
   const indexItems = [...LESSONS, STUDY_ARCHIVE];
@@ -76,52 +75,18 @@ function renderStudy(topic, completed, save, focus) {
       focusTitle();
       return;
     }
-    const tests = QUIZ_ARCHIVE.map(([, question, equation, , solution]) => ({ question, equation, solution }));
-    const questions = tests.concat(magnetism.map(([question, equation, steps]) =>
-      ({ question: question.replace(/^\d+\. /, ""), equation, steps })));
-    const toolbar = node("div", "", "archive-toolbar");
-    const pickerLabel = node("label", "Wybierz zadanie");
-    const picker = node("select");
-    picker.id = "archive-question";
-    pickerLabel.htmlFor = picker.id;
-    const groups = [
-      ["Test 23/24", 0, tests.length],
-      ["Magnetyzm", tests.length, questions.length]
-    ];
-    for (const [label, start, end] of groups) {
-      const group = node("optgroup");
-      group.label = label;
-      questions.slice(start, end).forEach(({question}, i) => group.append(new Option(`${i + 1}. ${question}`, String(start + i))));
-      picker.append(group);
+    function answer(question, equation, explanation) {
+      const item = node("div", "", "archive-answer");
+      item.append(node("h4", question), node("p", equation, "lesson-equation"), explanation);
+      return item;
     }
-    toolbar.append(pickerLabel, picker);
-
-    const actions = node("div", "", "archive-actions");
-    const previous = node("button", "Poprzednie", "btn");
-    const nextQuestion = node("button", "Następne", "btn");
-    previous.type = nextQuestion.type = "button";
-    const position = node("span", "", "archive-position");
-    position.setAttribute("role", "status");
-    actions.append(previous, position, nextQuestion);
-    const card = node("div", "", "lesson-block archive-card");
-
-    function showQuestion(index) {
-      if (index < 0 || index >= questions.length) return;
-      archiveQuestion = index;
-      const [group, start, end] = groups.find(([, , end]) => index < end);
-      const {question, equation, solution, steps} = questions[index];
-      position.textContent = `${group}: ${index - start + 1} z ${end - start}`;
-      picker.value = String(index);
-      previous.disabled = index === 0;
-      nextQuestion.disabled = index === questions.length - 1;
-      card.replaceChildren(node("h3", question), node("p", equation, "lesson-equation"),
-        steps ? list(steps, "ol") : node("p", solution));
-    }
-    picker.onchange = () => showQuestion(Number(picker.value));
-    previous.onclick = () => showQuestion(archiveQuestion - 1);
-    nextQuestion.onclick = () => showQuestion(archiveQuestion + 1);
-    article.replaceChildren(header, toolbar, actions, card);
-    showQuestion(Math.min(archiveQuestion, questions.length - 1));
+    const testAnswers = block("Test 23/24: sześć pytań");
+    testAnswers.append(...QUIZ_ARCHIVE.map(([, question, equation, , solution], i) =>
+      answer(`${i + 1}. ${question}`, equation, node("p", solution))));
+    const magnetismAnswers = block("Magnetyzm: pięć pytań otwartych");
+    magnetismAnswers.append(...magnetism.map(([question, equation, steps]) =>
+      answer(question, equation, list(steps, "ol"))));
+    article.replaceChildren(header, testAnswers, magnetismAnswers);
     focusTitle();
     return;
   }
